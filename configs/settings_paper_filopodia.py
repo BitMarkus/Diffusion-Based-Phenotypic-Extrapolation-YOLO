@@ -2,8 +2,10 @@
 # Copyright (C) 2026 Markus Reichold <markus.reichold@ur.de>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# FROZEN PAPER SETTINGS
-# =====================
+# FROZEN PAPER SETTINGS (FILOPODIA MODEL)
+# =====================================
+# The settings of the nuclei model are in configs/settings_paper_nuclei.py.
+#
 # This file records the exact configuration that produced the results
 # reported in the manuscript. It is not imported by the code — the program
 # reads the live settings.py at the repository root.

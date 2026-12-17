@@ -29,8 +29,8 @@ It is a trimmed, paper-focused subset of a larger general-purpose YOLO framework
 
 The manuscript uses two YOLOv8m object detection models:
 
-- A **nuclei** detection model, trained on 900 manually annotated DIC images containing approximately 1,700 nuclei.
-- A **filopodia** detection model, trained on 100 manually annotated DIC images containing approximately 6,000 filopodia. Annotations focused specifically on small, hair-like filopodia rather than larger, longer protrusions.
+- A **nuclei** detection model, trained on 900 manually annotated DIC images containing approximately 1,900 nuclei.
+- A **filopodia** detection model, trained on 100 manually annotated DIC images containing approximately 7,000 filopodia. Annotations focused specifically on small, hair-like filopodia rather than larger, longer protrusions.
 
 Both models were used to quantify morphological differences between wild-type (WT) and knockout (KO) fibroblasts in real and synthetic DIC images, producing the quantitative validation of morphological features presented in the manuscript.
 
@@ -71,7 +71,8 @@ Diffusion-Based-Phenotypic-Extrapolation-YOLO/
 ├── configs/
 │   ├── nuclei.yaml             # Reference dataset config for the nuclei model
 │   ├── filopodia.yaml          # Reference dataset config for the filopodia model
-│   └── settings_paper.py       # Frozen settings that produced the manuscript results
+│   ├── settings_paper_nuclei.py    # Frozen paper settings of the nuclei model
+│   └── settings_paper_filopodia.py # Frozen paper settings of the filopodia model
 ├── models/                     # Model checkpoints (created at runtime, not in git)
 │   ├── yolo_models/            # Pretrained YOLOv8 weights
 │   └── custom_models/          # Self-trained weights
@@ -94,7 +95,7 @@ Two settings are particularly important for switching between the two models:
 - `"train_classes"` - the class dict for training. Use `{0: 'nuclei',}` for the nuclei model and `{0: 'filopodia',}` for the filopodia model.
 - `"od_custom_model_name"` - the filename of the trained checkpoint to load for prediction, relative to `models/custom_models/`. For example `nuclei_DIC_best.pt` or `filopodia_DIC_best.pt`.
 
-All other training, augmentation, and inference parameters match the values reported in the manuscript's Methods section and are documented inline in `settings.py`. The frozen version used for the manuscript is preserved in `configs/settings_paper.py` (see the end of the "Reproducing the morphological validation results" section).
+All other training, augmentation, and inference parameters match the values reported in the manuscript's Methods section and are documented inline in `settings.py`. The frozen versions used for the manuscript are preserved in `configs/settings_paper_nuclei.py` (nuclei model) and `configs/settings_paper_filopodia.py` (filopodia model) (see the end of the "Reproducing the morphological validation results" section).
 
 ---
 
@@ -348,28 +349,33 @@ Alternatively, copy the contents of a generated dataset into `train/`, which the
 
 The quantitative validation of morphological features in the manuscript was produced with the following settings, which are the defaults in `settings.py`:
 
-| Setting                  | Value   |
-| ------------------------ | ------- |
-| Model architecture       | YOLOv8m |
-| Training image size      | 512     |
-| Training epochs          | 1000    |
-| Batch size               | 32      |
-| Optimizer                | auto (Ultralytics resolves to AdamW) |
-| Initial learning rate    | 0.002 (effective, selected by auto)  |
-| Final learning rate frac | 0.01    |
-| Momentum                 | 0.9 (effective, selected by auto)    |
-| Weight decay             | 0.0005  |
-| Warmup epochs            | 5.0     |
-| Box loss weight          | 7.5     |
-| Class loss weight        | 0.5     |
-| Shuffle seed             | 111     |
-| Inference image size     | 512x512 |
-| Minimum confidence       | 0.4     |
-| IoU threshold            | 0.8     |
-| Agnostic NMS             | True    |
-| Maximum detections       | 500     |
+| Setting                  | Nuclei  | Filopodia |
+| ------------------------ | ------- | --------- |
+| Model architecture       | YOLOv8m | YOLOv8m   |
+| Training image size      | 512     | 512       |
+| Training epochs          | 300     | 1000      |
+| Batch size               | 16      | 32        |
+| Optimizer                | auto (Ultralytics resolves to AdamW) | auto (Ultralytics resolves to AdamW) |
+| Initial learning rate    | 0.002 (effective, selected by auto)  | 0.002 (effective, selected by auto)  |
+| Learning rate schedule   | linear  | cosine    |
+| Final learning rate frac | 0.01    | 0.01      |
+| Momentum                 | 0.9 (effective, selected by auto)    | 0.9 (effective, selected by auto)    |
+| Weight decay             | 0.0005  | 0.0005    |
+| Warmup epochs            | 3.0     | 5.0       |
+| HSV saturation / value   | 0.7 / 0.4 | 0.3 / 0.2 |
+| Scaling                  | 0.1     | 0.3       |
+| Rotation (degrees)       | 0       | 10        |
+| Flips (up-down / left-right) | 0.5 / 0.5 | 0 / 0 |
+| Box loss weight          | 7.5     | 7.5       |
+| Class loss weight        | 0.5     | 0.5       |
+| Shuffle seed             | 111     | 111       |
+| Inference image size     | 512x512 | 512x512   |
+| Minimum confidence       | 0.4     | 0.4       |
+| IoU threshold            | 0.8     | 0.8       |
+| Agnostic NMS             | True    | True      |
+| Maximum detections       | 500     | 500       |
 
-The two models were trained independently with the same seed. Both used the same architecture and hyperparameters; only the training dataset and the class name (`nuclei` vs. `filopodia`) differed.
+The two models were trained independently with the same seed and the same architecture. They differ in the number of epochs, the batch size, the learning rate schedule, the warmup and the augmentation, as listed above and in the Methods section of the manuscript. With fewer than 10,000 training iterations, `optimizer='auto'` selects AdamW with an initial learning rate of 0.002 for both models.
 
 > **Note on the optimizer setting.** In `settings.py`, the training optimizer is
 > set to `"train_optimizer": "auto"`. With this setting, Ultralytics selects the
@@ -394,7 +400,8 @@ The absolute counts in `results.txt` are the input to the frame-wise counts and 
 ### Frozen paper settings
 
 The exact configuration that produced the manuscript's results is preserved in
-`configs/settings_paper.py`. The live `settings.py` file is the one the program
+`configs/settings_paper_nuclei.py` (nuclei model) and
+`configs/settings_paper_filopodia.py` (filopodia model). The live `settings.py` file is the one the program
 actually reads, and it may drift from the frozen version over time — for example,
 while testing new features or adjusting paths for a local setup.
 
@@ -402,17 +409,19 @@ If you want to verify that your configuration matches the paper exactly, diff
 the two files:
 
 ```bash
-diff settings.py configs/settings_paper.py
+diff settings.py configs/settings_paper_nuclei.py      # nuclei model
+diff settings.py configs/settings_paper_filopodia.py   # filopodia model
 ```
 
 Or, to restore the paper configuration, copy the frozen file to the repository
 root and rename it:
 
 ```bash
-cp configs/settings_paper.py settings.py
+cp configs/settings_paper_nuclei.py settings.py      # nuclei model
+cp configs/settings_paper_filopodia.py settings.py   # filopodia model
 ```
 
-The frozen file is a complete, drop-in configuration: every setting the current code reads is defined, including the dataset splitter settings that were used to generate the paper's training splits. Values that differ from the exact paper run — for example, utilities that did not exist at the time — are flagged with a
+Each frozen file is a complete, drop-in configuration: every setting the current code reads is defined, including the dataset splitter settings that were used to generate the paper's training splits. Values that differ from the exact paper run — for example, utilities that did not exist at the time — are flagged with a
 comment starting with `# PAPER:` in the frozen file.
 
 ---

@@ -1,0 +1,39 @@
+{
+  "title": "Diffusion-Based Phenotypic Extrapolation – YOLO: object detection of nuclei and filopodia in DIC images of CLN7 fibroblasts (v1.1-paper)",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "agpl-3.0-or-later",
+  "version": "v1.1-paper",
+  "creators": [
+    {
+      "name": "Reichold, Markus",
+      "affiliation": "University of Regensburg, Medical Cell Biology"
+    }
+  ],
+  "description": "<p>This repository contains the YOLOv8 object detection code used in the preprint \"Diffusion-Based Phenotypic Extrapolation\" to quantify two morphological features of fibroblasts from patients with neuronal ceroid lipofuscinosis type 7 (CLN7, MFSD8) in label-free differential interference contrast (DIC) microscopy images: the number of nuclei and the number of filopodia per image.</p>\n<p>The code covers:<br>- Training of two YOLOv8m detection models (nuclei and filopodia) on manually annotated DIC images<br>- Prediction and counting of nuclei and filopodia in real and synthetic images<br>- Image splitting utilities<br>- The frozen settings used for the paper (configs/settings_paper_nuclei.py for the nuclei model, configs/settings_paper_filopodia.py for the filopodia model)</p>\n<p>This release (v1.1-paper) is the version used for the preprint. It supersedes v1.0-paper: it adds the frozen settings of the nuclei model, checked against the training log of the run used for the paper, which was trained with its own schedule and augmentation (300 epochs, batch size 16, linear learning rate schedule, 3 warmup epochs, HSV saturation 0.7 and value 0.4, scaling 0.1, horizontal and vertical flips), renames the frozen filopodia settings from configs/settings_paper.py to configs/settings_paper_filopodia.py, restores the empty reference dataset configuration configs/nuclei.yaml, and corrects the README (hyperparameters per model, approximately 1,900 nuclei and 7,000 filopodia). Detection and training code is unchanged. It is a companion to the main repository Diffusion-Based-Phenotypic-Extrapolation. Image data and annotations are available from the corresponding author upon reasonable request.</p>",
+  "keywords": [
+    "CLN7",
+    "MFSD8",
+    "neuronal ceroid lipofuscinosis",
+    "fibroblasts",
+    "DIC microscopy",
+    "object detection",
+    "YOLOv8",
+    "nuclei",
+    "filopodia"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/BitMarkus/Diffusion-Based-Phenotypic-Extrapolation-YOLO/tree/v1.1-paper",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25042704",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "doi"
+    }
+  ]
+}
